@@ -62,6 +62,17 @@ void Document::change(int id, const Entity& entity)
     *edit().find(id) = std::move(next);
 }
 
+void Document::replaceAll(std::vector<Entity> entities, std::string seed)
+{
+    record();
+    Layer& layer = edit();
+    layer.entities.clear();
+    layer.seed = std::move(seed);
+    for (Entity& e : entities)
+        layer.add(std::move(e));
+    m_selected.reset();
+}
+
 void Document::beginGesture()
 {
     m_gesture = true;

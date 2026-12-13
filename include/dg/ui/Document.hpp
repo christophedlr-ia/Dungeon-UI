@@ -28,6 +28,9 @@ public:
     void remove(int id);
     // The id of the entity stays the same.
     void change(int id, const Entity& entity);
+    // Replaces every entity by these, which get fresh ids, and keeps the seed
+    // they were generated from: what a generator does, undone at once.
+    void replaceAll(std::vector<Entity> entities, std::string seed);
     // From now on, and until it ends, all the changes are undone at once:
     // dragging an object makes many of them.
     void beginGesture();

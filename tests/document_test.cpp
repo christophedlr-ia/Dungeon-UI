@@ -79,6 +79,18 @@ int main()
         const int c = d.add(entity("c", 4.5, 4.5));
         CHECK(c != b && !d.canRedo()); // its id is not given again
 
+        // A generator replaces everything at once, and its seed is kept.
+        const int before = d.layer().nextId;
+        d.select(c);
+        d.replaceAll({entity("g1", 2.5, 2.5), entity("g2", 3.5, 2.5)}, "SEED");
+        CHECK(d.layer().entities.size() == 2 && d.layer().seed == "SEED" && !d.selected());
+        CHECK(d.layer().entities[0].id == before && d.layer().entities[1].id == before + 1);
+        d.undo();
+        CHECK(d.layer().find(c) && d.layer().seed.empty());
+        d.redo();
+        CHECK(d.layer().seed == "SEED" && !d.layer().find(c));
+        d.undo();
+
         CHECK(d.pick(3.6, 3.5, 0.5) == a && d.pick(4.4, 4.4, 0.5) == c && !d.pick(10, 9, 0.5));
         const int above = d.add(entity("above", 3.5, 3.5));
         CHECK(d.pick(3.5, 3.5, 0.5) == above);

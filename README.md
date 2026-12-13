@@ -80,6 +80,7 @@ document.change(id, moved);           // ... le déplace ...
 document.endGesture();                // ... et le lâche : une seule annulation
 
 document.undo();
+document.replaceAll(generated, seed);   // une génération : une seule annulation
 document.anomalies();                 // à signaler à l'utilisateur
 document.save();                      // garde ce que les autres éditeurs ont enregistré
 ```
