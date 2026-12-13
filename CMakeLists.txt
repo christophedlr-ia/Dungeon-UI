@@ -1,13 +1,13 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(dungeon-ui
-    VERSION 0.1.0
+    VERSION 0.2.0
     DESCRIPTION "Window, widgets and common ground of the dungeon editors"
     LANGUAGES CXX)
 
 # --- Dependencies -------------------------------------------------------------
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/DungeonLibs.cmake)
-dg_use_library(Render v0.1.0)
+dg_use_library(Render v0.2.0)
 
 # --- Library ------------------------------------------------------------------
 add_library(dungeon-ui STATIC src/Camera.cpp src/ConfirmDialog.cpp src/Dialog.cpp src/Document.cpp src/FileDialog.cpp src/Form.cpp src/MapWindow.cpp src/SidePanel.cpp src/TextField.cpp src/Theme.cpp
