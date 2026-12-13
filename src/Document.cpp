@@ -165,6 +165,19 @@ void Document::save()
     m_saved = layer();
 }
 
+void Document::saveAs(const std::filesystem::path& path)
+{
+    std::error_code ec;
+    if (std::filesystem::equivalent(path, m_path, ec)) {
+        save();
+        return;
+    }
+    // The other layers and the map, as they are in the file now; then this one.
+    std::filesystem::copy_file(m_path, path, std::filesystem::copy_options::overwrite_existing);
+    m_path = path;
+    save();
+}
+
 void Document::reloadOthers()
 {
     MapFile fresh = readMap(m_path);

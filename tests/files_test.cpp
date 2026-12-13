@@ -29,6 +29,11 @@ int main()
     touch(root / "notes.txt", 0);
     touch(root / ".secret.json", 0);
 
+    // To save, the extension is added when missing.
+    CHECK(withExtension(root / "donjon", "json") == root / "donjon.json");
+    CHECK(withExtension(root / "donjon.json", "json") == root / "donjon.json");
+    CHECK(withExtension(root / "donjon.v2", "json") == root / "donjon.v2.json");
+
     const std::vector<FileEntry> entries = listDirectory(root, "json");
     CHECK(entries.size() == 5);
     if (entries.size() == 5) {

@@ -63,16 +63,23 @@ std::vector<FileEntry> listDirectory(const std::filesystem::path& directory, con
     return out;
 }
 
-FileDialog::FileDialog(const Fonts& fonts, std::string title, std::string extension, Choose choose)
-    : Dialog(fonts, std::move(title), Size), m_extension(std::move(extension)), m_choose(std::move(choose))
+std::filesystem::path withExtension(std::filesystem::path path, const std::string& extension)
+{
+    if (path.extension() != "." + extension)
+        path += "." + extension;
+    return path;
+}
+
+FileDialog::FileDialog(const Fonts& fonts, std::string title, std::string extension, Choose choose, Mode mode)
+    : Dialog(fonts, std::move(title), Size), m_extension(std::move(extension)), m_choose(std::move(choose)), m_mode(mode)
 {
     m_fields.push_back({{{Left, FieldY}, {Inner - 118.f, 38.f}}, TextField(1024), [this] { take(fromUtf8(m_fields[0].input.text())); },
-        [this] { return toUtf8(m_directory); }});
+        [this] { return toUtf8(m_mode == Mode::Save ? m_directory / fromUtf8(m_name) : m_directory); }});
     m_buttons.push_back({{{Left + Inner - 110.f, FieldY}, {110.f, 38.f}}, "Remonter", [this] { browse(m_directory.parent_path()); }, {}, false, {}, {},
         [this] { return m_directory.has_relative_path(); }});
     const float half = (Inner - 10.f) / 2.f;
     m_buttons.push_back({{{Left, Bottom}, {half, 44.f}}, "Annuler", [this] { close(); }, {}});
-    m_buttons.push_back({{{Left + half + 10.f, Bottom}, {half, 44.f}}, "Ouvrir", [this] { take(fromUtf8(m_fields[0].input.text())); }, {}, true});
+    m_buttons.push_back({{{Left + half + 10.f, Bottom}, {half, 44.f}}, m_mode == Mode::Save ? "Enregistrer" : "Ouvrir", [this] { take(fromUtf8(m_fields[0].input.text())); }, {}, true});
     for (int i = 0; i < Rows; ++i)
         m_buttons.push_back({{}, {}, [this, i] {
                                  const auto index = static_cast<std::size_t>(m_first + i);
@@ -85,7 +92,11 @@ FileDialog::FileDialog(const Fonts& fonts, std::string title, std::string extens
 void FileDialog::open(const std::filesystem::path& place)
 {
     std::error_code ec;
-    browse(std::filesystem::is_directory(place, ec) ? place : place.parent_path());
+    const bool directory = std::filesystem::is_directory(place, ec);
+    if (m_mode == Mode::Save && !directory && place.has_filename())
+        m_name = toUtf8(place.filename());
+    m_replace.clear();
+    browse(directory ? place : place.parent_path());
     Dialog::open();
 }
 
@@ -101,7 +112,7 @@ void FileDialog::browse(const std::filesystem::path& directory)
     m_error.clear();
     if (!std::filesystem::is_directory(m_directory, ec))
         m_error = "Ce dossier est introuvable.";
-    m_fields[0].input.setText(toUtf8(m_directory));
+    m_fields[0].input.setText(toUtf8(m_mode == Mode::Save && !m_name.empty() ? m_directory / fromUtf8(m_name) : m_directory));
     m_fields[0].input.blur();
     layoutRows();
 }
@@ -118,6 +129,21 @@ void FileDialog::take(const std::filesystem::path& path)
     std::error_code ec;
     if (std::filesystem::is_directory(path, ec)) {
         browse(path);
+    } else if (m_mode == Mode::Save) {
+        const std::filesystem::path file = withExtension(path, m_extension);
+        if (!std::filesystem::is_directory(file.parent_path(), ec)) {
+            m_error = "Ce dossier est introuvable.";
+        } else if (std::filesystem::exists(file, ec) && m_replace != file) {
+            // Shown in the field: choosing it again replaces it.
+            m_replace = file;
+            m_name = toUtf8(file.filename());
+            m_fields[0].input.setText(toUtf8(file));
+            m_error = toUtf8(file.filename()) + " existe déjà : enregistrer encore pour le remplacer.";
+        } else {
+            m_name = toUtf8(file.filename());
+            close();
+            m_choose(file);
+        }
     } else if (std::filesystem::is_regular_file(path, ec)) {
         close();
         m_choose(path);

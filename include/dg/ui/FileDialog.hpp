@@ -20,14 +20,21 @@ struct FileEntry {
 // out. Empty when the directory cannot be read.
 std::vector<FileEntry> listDirectory(const std::filesystem::path& directory, const std::string& extension);
 
-// Chooses a file to open, by browsing the directories or typing its path.
+// The path with this extension ("json"), added when it has another or none.
+std::filesystem::path withExtension(std::filesystem::path path, const std::string& extension);
+
+// Chooses a file to open, by browsing the directories or typing its path; or,
+// to save, a file which may not exist yet: one which does is only replaced
+// when chosen twice.
 class FileDialog : public Dialog {
 public:
     using Choose = std::function<void(const std::filesystem::path&)>;
+    enum class Mode { Open, Save };
 
-    FileDialog(const Fonts& fonts, std::string title, std::string extension, Choose choose);
+    FileDialog(const Fonts& fonts, std::string title, std::string extension, Choose choose, Mode mode = Mode::Open);
 
-    // Shows this directory, or the one of this file.
+    // Shows this directory, or the one of this file; to save, this file is
+    // the one proposed.
     void open(const std::filesystem::path& place);
     const std::filesystem::path& directory() const { return m_directory; }
 
@@ -38,6 +45,9 @@ private:
 
     std::string m_extension;
     Choose m_choose;
+    Mode m_mode;
+    std::string m_name;                  // to save: name of the file, UTF-8
+    std::filesystem::path m_replace;     // to save: chosen once, already there
     std::filesystem::path m_directory;
     std::vector<FileEntry> m_entries;
     int m_first = 0; // of the rows shown

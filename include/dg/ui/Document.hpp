@@ -56,6 +56,9 @@ public:
     // --- File -----------------------------------------------------------------
     bool changed() const; // since it was last saved
     void save();
+    // Writes a copy of the file there, everything in it kept, with this layer
+    // as it is now; the document is then that file. Saves when it is the same.
+    void saveAs(const std::filesystem::path& path);
     // Reads again what the other editors have saved since.
     void reloadOthers();
 

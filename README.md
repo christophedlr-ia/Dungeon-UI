@@ -87,12 +87,13 @@ document.replaceAll(generated, seed);   // une génération : une seule annulati
 document.replaceAll(generated, seed, settings); // ... et ses autres réglages, dans layer.data
 document.anomalies();                 // à signaler à l'utilisateur
 document.save();                      // garde ce que les autres éditeurs ont enregistré
+document.saveAs(other);               // une copie du fichier, tout compris, qui devient le document
 ```
 
 Un identifiant n'est jamais réattribué, même après une annulation : une autre couche peut
 déjà y faire référence.
 
-## Ouvrir un fichier
+## Ouvrir ou enregistrer un fichier
 
 SFML n'a pas de fenêtre de choix de fichier : `FileDialog` en tient lieu, dans le style des éditeurs.
 Elle montre les sous-dossiers, puis les fichiers de l'extension voulue, les plus récents en premier.
@@ -104,6 +105,10 @@ dialog.open(directory);   // puis, comme toute boîte de dialogue : handle, upda
 
 Molette, flèches et pages font défiler la liste, `Retour arrière` remonte d'un dossier ; un chemin
 saisi puis validé ouvre le dossier ou le fichier. `listDirectory` donne la même liste, sans fenêtre.
+
+Avec `dg::FileDialog::Mode::Save`, elle choisit où enregistrer : le fichier peut ne pas exister,
+l'extension est ajoutée s'il le faut (`withExtension`), et un fichier existant n'est remplacé
+qu'après l'avoir choisi deux fois. `open(fichier)` le propose.
 
 ## Polices
 

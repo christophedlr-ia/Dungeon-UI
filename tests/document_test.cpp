@@ -139,6 +139,23 @@ int main()
         CHECK(d.layer().entities.size() == 3 && d.layer().author.name == "Test");
         CHECK(d.file().layers.contains("lighting"));
     }
+    {
+        // A copy elsewhere keeps everything, with the layer as it is now; the
+        // first file is left as it was.
+        const auto copy = std::filesystem::temp_directory_path() / "dungeon-ui-document-copy.json";
+        std::filesystem::remove(copy);
+        Document d(path, "furniture", {"Test", "1"});
+        d.add(entity("only in the copy", 4.5, 4.5));
+        d.saveAs(copy);
+        CHECK(d.path() == copy && !d.changed());
+        const MapFile first = readMap(path), second = readMap(copy);
+        CHECK(first.layers.at("furniture").entities.size() == 3 && second.layers.at("furniture").entities.size() == 4);
+        CHECK(second.layers.contains("lighting") && second.layers.at("lighting") == first.layers.at("lighting"));
+        CHECK(toJson(second.map) == toJson(first.map));
+        d.saveAs(copy); // the same file: saved
+        CHECK(readMap(copy).layers.at("furniture").entities.size() == 4);
+        std::filesystem::remove(copy);
+    }
     bool thrown = false;
     try {
         Document d(path, "not a layer!", {"Test", "1"});
