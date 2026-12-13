@@ -10,7 +10,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/DungeonLibs.cmake)
 dg_use_library(Render v0.1.0)
 
 # --- Library ------------------------------------------------------------------
-add_library(dungeon-ui STATIC src/Camera.cpp src/Dialog.cpp src/Document.cpp src/Form.cpp src/MapWindow.cpp src/SidePanel.cpp src/TextField.cpp src/Theme.cpp
+add_library(dungeon-ui STATIC src/Camera.cpp src/Dialog.cpp src/Document.cpp src/FileDialog.cpp src/Form.cpp src/MapWindow.cpp src/SidePanel.cpp src/TextField.cpp src/Theme.cpp
     src/Toolbar.cpp src/Trace.cpp src/Widgets.cpp)
 add_library(dg::ui ALIAS dungeon-ui)
 target_include_directories(dungeon-ui PUBLIC ${PROJECT_SOURCE_DIR}/include)
@@ -38,7 +38,7 @@ endfunction()
 option(DG_UI_TESTS "Build the tests of dungeon-ui" ${PROJECT_IS_TOP_LEVEL})
 if(DG_UI_TESTS)
     enable_testing()
-    foreach(name camera document field trace)
+    foreach(name camera document field files trace)
         add_executable(ui-${name}-test tests/${name}_test.cpp)
         target_link_libraries(ui-${name}-test PRIVATE dg::ui)
         set_target_properties(ui-${name}-test PROPERTIES CXX_EXTENSIONS OFF)

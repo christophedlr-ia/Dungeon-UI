@@ -9,6 +9,7 @@ qui s'appuie sur [`dungeon-render`](https://github.com/christophedlr-ia/Dungeon-
 | `dg/ui/Camera.hpp` | partie de la carte visible à l'écran |
 | `dg/ui/SidePanel.hpp` | menu de gauche : boutons et champs de saisie |
 | `dg/ui/Dialog.hpp` | boîte de dialogue, au milieu de la fenêtre |
+| `dg/ui/FileDialog.hpp` | choix d'un fichier à ouvrir, en parcourant les dossiers ou en saisissant son chemin |
 | `dg/ui/Toolbar.hpp` | barre d'outils en haut de la carte, en lignes qui passent à la ligne |
 | `dg/ui/Trace.hpp` | cases parcourues par la souris bouton enfoncé, sans trou ni doublon |
 | `dg/ui/Form.hpp` | boutons et champs, base du menu et des boîtes de dialogue |
@@ -85,6 +86,19 @@ document.save();                      // garde ce que les autres éditeurs ont e
 
 Un identifiant n'est jamais réattribué, même après une annulation : une autre couche peut
 déjà y faire référence.
+
+## Ouvrir un fichier
+
+SFML n'a pas de fenêtre de choix de fichier : `FileDialog` en tient lieu, dans le style des éditeurs.
+Elle montre les sous-dossiers, puis les fichiers de l'extension voulue, les plus récents en premier.
+
+```cpp
+dg::FileDialog dialog(fonts(), "Ouvrir un donjon", "json", [this](const std::filesystem::path& file) { open(file); });
+dialog.open(directory);   // puis, comme toute boîte de dialogue : handle, update, draw
+```
+
+Molette, flèches et pages font défiler la liste, `Retour arrière` remonte d'un dossier ; un chemin
+saisi puis validé ouvre le dossier ou le fichier. `listDirectory` donne la même liste, sans fenêtre.
 
 ## Polices
 
