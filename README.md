@@ -10,6 +10,7 @@ qui s'appuie sur [`dungeon-render`](https://github.com/christophedlr-ia/Dungeon-
 | `dg/ui/SidePanel.hpp` | menu de gauche : boutons et champs de saisie |
 | `dg/ui/Dialog.hpp` | boîte de dialogue, au milieu de la fenêtre |
 | `dg/ui/FileDialog.hpp` | choix d'un fichier à ouvrir, en parcourant les dossiers ou en saisissant son chemin |
+| `dg/ui/ConfirmDialog.hpp` | demande de confirmation avant une action qu'on ne reprend pas à la légère |
 | `dg/ui/Toolbar.hpp` | barre d'outils en haut de la carte, en lignes qui passent à la ligne |
 | `dg/ui/Trace.hpp` | cases parcourues par la souris bouton enfoncé, sans trou ni doublon |
 | `dg/ui/Form.hpp` | boutons et champs, base du menu et des boîtes de dialogue |
