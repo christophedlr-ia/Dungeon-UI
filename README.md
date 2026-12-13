@@ -19,6 +19,27 @@ qui s'appuie sur [`dungeon-render`](https://github.com/christophedlr-ia/Dungeon-
 | `dg/ui/Theme.hpp` | polices, couleurs, cadres |
 | `dg/ui/Document.hpp` | carte ouverte par un éditeur : modification, annulation, enregistrement |
 
+## Dépendances
+
+| Bibliothèque | Version | Rôle |
+|---|---|---|
+| [`dungeon-render`](https://github.com/christophedlr-ia/Dungeon-Render) | v0.2.0 | affichage de la carte (`dg::scene`) |
+| [`dungeon-map`](https://github.com/christophedlr-ia/Dungeon-Map) | v0.2.0 | par `dungeon-render` |
+| [`dungeon-core`](https://github.com/christophedlr-ia/Dungeon-Core) | v0.1.0 | par `dungeon-render` |
+| [SFML](https://www.sfml-dev.org/) | 3.1.0 | fenêtre, texte, événements |
+
+Les bibliothèques de la famille sont téléchargées depuis GitHub par `cmake/DungeonLibs.cmake`,
+à la version fixée dans `CMakeLists.txt` (`dg_use_library`). Quand plusieurs bibliothèques demandent
+la même, la première demande l'emporte : un programme qui en utilise plusieurs les demande donc
+lui-même, de `Core` à `UI`, pour choisir toutes leurs versions.
+
+Les cinq bibliothèques de la famille, chacune dans son dépôt :
+
+```
+dungeon-core ─┬─ dungeon-algo
+              └─ dungeon-map ── dungeon-render ── dungeon-ui
+```
+
 ## Dans un projet
 
 ```cmake
@@ -29,14 +50,6 @@ FetchContent_Declare(dungeon_ui
 FetchContent_MakeAvailable(dungeon_ui)
 target_link_libraries(mon-editeur PRIVATE dg::ui)
 ```
-
-Ses dépendances (`dungeon-render` et les siennes, SFML) sont téléchargées automatiquement ; celles de cette famille le sont par `cmake/DungeonLibs.cmake`, à une version fixe. Pour travailler sur leurs sources, il suffit de donner le dossier où elles sont rangées côte à côte (`Dungeon-Core`, `Dungeon-Map`…) :
-
-```sh
-cmake -S . -B build -DDG_LIBS_DIR=..
-```
-
-Pour une seule d'entre elles : `-DFETCHCONTENT_SOURCE_DIR_DUNGEON_CORE=../Dungeon-Core`.
 
 ## Une fenêtre
 
@@ -115,10 +128,51 @@ qu'après l'avoir choisi deux fois. `open(fichier)` le propose.
 Elles sont dans `assets/`. `dg_ui_copy_assets(<programme>)` les copie, dans CMake, à côté de
 l'exécutable.
 
-## Tests
+## Compiler et tester
+
+Prérequis : CMake 3.24 ou plus, Git et un compilateur C++20 (essayé avec GCC 16 sous Linux). La première configuration télécharge `dungeon-render` et ses dépendances.
+
+Pour SFML, les bibliothèques de fenêtrage du système (sous Debian/Ubuntu :
+`sudo apt install libx11-dev libxrandr-dev libxcursor-dev libxi-dev libudev-dev libgl1-mesa-dev`).
+SFML est téléchargée puis compilée à la première configuration, ce qui prend quelques minutes ;
+un exemplaire déjà téléchargé peut servir : `-DFETCHCONTENT_SOURCE_DIR_SFML=<dossier de SFML>`.
 
 ```sh
 cmake -S . -B build
 cmake --build build
 ctest --test-dir build
 ```
+
+Pour compiler avec les sources des autres bibliothèques de la famille plutôt qu'avec leurs
+versions publiées, il suffit de donner le dossier où elles sont rangées côte à côte
+(`Dungeon-Core`, `Dungeon-Map`…) ; une seule peut aussi être désignée :
+
+```sh
+cmake -S . -B build -DDG_LIBS_DIR=..
+cmake -S . -B build -DFETCHCONTENT_SOURCE_DIR_DUNGEON_CORE=../Dungeon-Core
+```
+
+| Option | Effet |
+|---|---|
+| `DG_UI_TESTS` | compile les tests |
+
+Les tests ne sont compilés que si la bibliothèque est le projet principal, pas quand un autre projet l'inclut.
+
+| Test | Vérifie |
+|---|---|
+| `ui-camera` | zoom et déplacement, passage entre l'écran et la carte |
+| `ui-document` | modifications, gestes, annulation, génération, enregistrement et copie d'un fichier sans toucher aux autres couches |
+| `ui-field` | saisie de texte, accents compris |
+| `ui-files` | liste d'un dossier, ajout d'une extension |
+| `ui-trace` | cases parcourues par la souris, sans trou ni doublon |
+
+## Versions
+
+| Version | Changements |
+|---|---|
+| v0.2.0 | `FileDialog`, pour ouvrir ou enregistrer un fichier ; `ConfirmDialog` ; `Document::replaceAll`, pour une génération et ses réglages (`layer.data`), et `Document::saveAs` ; `MapWindow::reserveRight`, une bande à droite de la carte. Demande `dungeon-render` 0.2.0. |
+| v0.1.0 | Première version, extraite de Dungeon-Generator avec son historique. |
+
+## Licence
+
+MIT, voir [LICENSE](LICENSE). Les polices de `assets/fonts` ont leur propre licence, la SIL Open Font License 1.1.
