@@ -6,9 +6,8 @@ project(dungeon-ui
     LANGUAGES CXX)
 
 # --- Dependencies -------------------------------------------------------------
-if(NOT TARGET dg::scene)
-    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../render ${CMAKE_CURRENT_BINARY_DIR}/render)
-endif()
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/DungeonLibs.cmake)
+dg_use_library(Render v0.1.0)
 
 # --- Library ------------------------------------------------------------------
 add_library(dungeon-ui STATIC src/Camera.cpp src/Dialog.cpp src/Document.cpp src/Form.cpp src/MapWindow.cpp src/SidePanel.cpp src/TextField.cpp src/Theme.cpp

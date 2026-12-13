@@ -1,7 +1,7 @@
 # dungeon-ui
 
 La base commune des éditeurs : fenêtre, menu et document modifiable. Bibliothèque C++20,
-qui s'appuie sur [`dungeon-render`](../render).
+qui s'appuie sur [`dungeon-render`](https://github.com/christophedlr-ia/Dungeon-Render).
 
 | En-tête | Contenu |
 |---|---|
@@ -16,6 +16,25 @@ qui s'appuie sur [`dungeon-render`](../render).
 | `dg/ui/TextField.hpp` | saisie d'une ligne de texte, accents compris |
 | `dg/ui/Theme.hpp` | polices, couleurs, cadres |
 | `dg/ui/Document.hpp` | carte ouverte par un éditeur : modification, annulation, enregistrement |
+
+## Dans un projet
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(dungeon_ui
+    GIT_REPOSITORY https://github.com/christophedlr-ia/Dungeon-UI.git
+    GIT_TAG v0.1.0)
+FetchContent_MakeAvailable(dungeon_ui)
+target_link_libraries(mon-editeur PRIVATE dg::ui)
+```
+
+Ses dépendances (`dungeon-render` et les siennes, SFML) sont téléchargées automatiquement ; celles de cette famille le sont par `cmake/DungeonLibs.cmake`, à une version fixe. Pour travailler sur leurs sources, il suffit de donner le dossier où elles sont rangées côte à côte (`Dungeon-Core`, `Dungeon-Map`…) :
+
+```sh
+cmake -S . -B build -DDG_LIBS_DIR=..
+```
+
+Pour une seule d'entre elles : `-DFETCHCONTENT_SOURCE_DIR_DUNGEON_CORE=../Dungeon-Core`.
 
 ## Une fenêtre
 
@@ -75,7 +94,7 @@ l'exécutable.
 ## Tests
 
 ```sh
-cmake -S libs/ui -B build-ui
-cmake --build build-ui
-ctest --test-dir build-ui
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build
 ```
