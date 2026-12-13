@@ -52,6 +52,8 @@ class Editor : public dg::MapWindow {
 
 `mouseCell()` donne la case sous la souris, `onScreen()` l'inverse. Un événement que `handle`
 n'utilise pas déplace ou zoome la carte.
+`reserveRight(largeur)` garde une bande à droite de la carte, où le programme dessine depuis
+`drawPanel` (une palette, une liste…).
 
 ## Outils à la souris
 
@@ -81,6 +83,7 @@ document.endGesture();                // ... et le lâche : une seule annulation
 
 document.undo();
 document.replaceAll(generated, seed);   // une génération : une seule annulation
+document.replaceAll(generated, seed, settings); // ... et ses autres réglages, dans layer.data
 document.anomalies();                 // à signaler à l'utilisateur
 document.save();                      // garde ce que les autres éditeurs ont enregistré
 ```

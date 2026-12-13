@@ -34,7 +34,13 @@ void MapWindow::resize(sf::Vector2u size)
 {
     const sf::Vector2f window(size);
     m_screen = sf::View(sf::FloatRect({0.f, 0.f}, window));
-    m_camera.setArea({{SidePanel::Width, 0.f}, {window.x - SidePanel::Width, window.y}}, window);
+    m_camera.setArea({{SidePanel::Width, 0.f}, {std::max(1.f, window.x - SidePanel::Width - m_right), window.y}}, window);
+}
+
+void MapWindow::reserveRight(float width)
+{
+    m_right = std::max(0.f, width);
+    resize(m_window.getSize());
 }
 
 void MapWindow::run()

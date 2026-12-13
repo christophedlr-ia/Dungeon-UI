@@ -62,12 +62,14 @@ void Document::change(int id, const Entity& entity)
     *edit().find(id) = std::move(next);
 }
 
-void Document::replaceAll(std::vector<Entity> entities, std::string seed)
+void Document::replaceAll(std::vector<Entity> entities, std::string seed, std::optional<Json> data)
 {
     record();
     Layer& layer = edit();
     layer.entities.clear();
     layer.seed = std::move(seed);
+    if (data)
+        layer.data = std::move(*data);
     for (Entity& e : entities)
         layer.add(std::move(e));
     m_selected.reset();

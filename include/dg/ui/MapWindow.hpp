@@ -48,6 +48,10 @@ protected:
     void recenter() { m_camera.recenter(); }
     // Hides the map little by little, then shows it again.
     void setBusy(bool busy) { m_busy = busy; }
+    // Keeps a strip of the window on the right of the map, for the program to
+    // draw in from drawPanel(): a palette, a list...
+    void reserveRight(float width);
+    float reservedRight() const { return m_right; }
     bool veiled() const { return m_veil >= 1.f; }
     // Short message at the bottom of the map.
     void notify(const std::string& text);
@@ -69,6 +73,7 @@ private:
     sf::View m_screen;
     sf::Vector2i m_mouse;
     bool m_dragging = false, m_fullscreen = false, m_busy = false;
+    float m_right = 0.f; // reserved on the right of the map
     float m_veil = 1.f; // 1 hides the map
     float m_time = 0.f;
     std::string m_notice;

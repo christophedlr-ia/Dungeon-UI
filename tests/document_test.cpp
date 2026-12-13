@@ -90,6 +90,14 @@ int main()
         d.redo();
         CHECK(d.layer().seed == "SEED" && !d.layer().find(c));
         d.undo();
+        // With the settings of the generation.
+        d.replaceAll({entity("g1", 2.5, 2.5)}, "SEED", Json{{"density", "high"}});
+        CHECK(d.layer().data["density"] == "high");
+        d.replaceAll({entity("g1", 2.5, 2.5)}, "OTHER");
+        CHECK(d.layer().data["density"] == "high" && d.layer().seed == "OTHER");
+        d.undo();
+        d.undo();
+        CHECK(d.layer().data.is_null() && d.layer().seed.empty());
 
         CHECK(d.pick(3.6, 3.5, 0.5) == a && d.pick(4.4, 4.4, 0.5) == c && !d.pick(10, 9, 0.5));
         const int above = d.add(entity("above", 3.5, 3.5));
